@@ -48,7 +48,7 @@
       if (m.unlit) { tm = new T.MeshBasicMaterial({ color: new T.Color(...m.color), transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, side: m.cull ? T.FrontSide : T.DoubleSide, fog: !m.noFog }); tm.toneMapped = !!m.map && !m.noTone; if (m.map) tm.map = canvasTex(m.map); }
       else {
         const rough = m.rough ?? Math.max(0.12, 0.95 - Math.min(0.83, m.spec * 0.55 + m.shin / 110));
-        tm = new T.MeshStandardMaterial({ color: new T.Color(...m.color), roughness: rough, metalness: m.metalness ?? m.metal, transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, side: m.cull ? T.FrontSide : T.DoubleSide, emissive: new T.Color(...m.emis) });
+        tm = new T.MeshStandardMaterial({ color: new T.Color(...(m.pbr && RMS.paintTint ? RMS.paintTint(m.pbr, m.color) : m.color)), roughness: rough, metalness: m.metalness ?? m.metal, transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, side: m.cull ? T.FrontSide : T.DoubleSide, emissive: new T.Color(...m.emis) });
         if (m.pbr) { const r = [m.uvScale[0], m.uvScale[1]]; tm.map = imgTex(m.pbr + '_Diffuse', r, true); tm.normalMap = imgTex(m.pbr + '_nor_gl', r, false); const arm = imgTex(m.pbr + '_arm', r, false); if (arm) { tm.roughnessMap = arm; tm.aoMap = arm; tm.aoMapIntensity = 0.8; if ((m.metalness ?? m.metal) > 0.5) tm.metalnessMap = arm; } if (tm.normalMap) tm.normalScale.set(m.nscale, m.nscale); }
         else if (m.map) { tm.map = canvasTex(m.map); tm.map.repeat.set(m.uvScale[0], m.uvScale[1]); }
         if (m.nmap) { tm.normalMap = canvasTex(m.nmap, false); tm.normalScale.set(m.nscale, m.nscale); }
@@ -61,7 +61,7 @@
       tm.userData.src = m; tm.userData.v = -1; matCache.set(key, tm);
     }
     if (tm.userData.f !== frameNo) { tm.userData.f = frameNo; // sync mutable props once per frame
-      tm.color.setRGB(m.color[0], m.color[1], m.color[2]); if (tm.emissive) tm.emissive.setRGB(m.emis[0], m.emis[1], m.emis[2]); tm.opacity = m.opacity;
+      const mc = m.pbr && RMS.paintTint ? RMS.paintTint(m.pbr, m.color) : m.color; tm.color.setRGB(mc[0], mc[1], mc[2]); if (tm.emissive) tm.emissive.setRGB(m.emis[0], m.emis[1], m.emis[2]); tm.opacity = m.opacity;
       if (!m.unlit && m.dynMetal) { tm.metalness = m.metalness ?? m.metal; tm.roughness = m.rough ?? tm.roughness; }
     }
     return tm;
@@ -95,7 +95,8 @@
     applyEnv() {
       const e = this.env, S = this.scene; S.environment = A.env; S.environmentIntensity = this.envIntensity; this.ov.environment = A.env; this.ov.environmentIntensity = this.envIntensity * 1.3;
       S.background = new T.Color(...e.fog); S.fog = new T.Fog(new T.Color(...e.fog), e.fogN, e.fogF);
-      this.hemi.color.setRGB(...e.sky); this.hemi.groundColor.setRGB(...e.gnd); this.hemi.intensity = 0.38;
+      this.hemi.color.setRGB(...e.sky); this.hemi.groundColor.setRGB(...e.gnd); this.hemi.intensity = e.hemiK ?? 0.38;
+      if (!this.fill) { this.fill = new T.DirectionalLight(0xbfd4ff, 0); this.scene.add(this.fill); } this.fill.intensity = e.fillK ?? 0; this.fill.position.set(-4, 3, 5);
       const sb = e.shadowBox; this.sun.position.set(sb.c[0] + e.sunDir[0] * 12, sb.c[1] + e.sunDir[1] * 12, sb.c[2] + e.sunDir[2] * 12); this.sun.target.position.set(...sb.c);
       const l = Math.max(...e.sunCol); this.sun.color.setRGB(...e.sunCol.map(v => v / l)); this.sun.intensity = l * 3.2;
       const sc = this.sun.shadow.camera; sc.left = -sb.r; sc.right = sb.r; sc.top = sb.r; sc.bottom = -sb.r; sc.near = 1; sc.far = 30; sc.updateProjectionMatrix();

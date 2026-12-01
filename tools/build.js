@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..');
 const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 // Module order matters: later modules use globals set up by earlier ones.
-const MODULES = ['engine', 'render3', 'models', 'props', 'handposes', 'audio', 'data', 'world', 'player',
+const MODULES = ['engine', 'render3', 'models', 'props', 'paint', 'handposes', 'audio', 'data', 'world', 'player',
   'interact', 'stations', 'business', 'ui', 'tutorial', 'save', 'main'];
 
 let out = rd('src/shell.html');

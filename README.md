@@ -11,6 +11,7 @@ Play it by opening `index.html`. That file is **generated**, so don't edit it by
 | `src/shell.html` | Page markup and CSS (HUD, menus, loading screen) |
 | `src/*.js` | Game modules: engine, renderer, models, props, world layout, stations, UI, save, … |
 | `src/props.js` | Detailed workshop equipment (anvil, workbenches, vice, mould, crucible stand, die rack, …) |
+| `src/paint.js` | Hand-painted, tileable wood / brick / stone / plaster / floor textures generated at load |
 | `vendor/three.bundle.js` | Bundled three.js (MIT) |
 | `assets/assets.js` | Embedded Poly Haven models, PBR textures and HDR (CC0) |
 | `tools/build.js` | Concatenates everything into `index.html` |

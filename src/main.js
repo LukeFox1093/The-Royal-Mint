@@ -18,9 +18,10 @@
     const cv = $('c');
     try { R = RMS.R = new Renderer(cv); } catch (e) { document.body.innerHTML = '<p style="color:#fff;padding:20px">WebGL is not available on this device/browser.</p>'; return; }
     RMS.applySettings(false);
-    await RMS.A3.load(R.r, (k) => { $('loadbar').style.width = Math.round(k * 100) + '%'; });
+    await RMS.A3.load(R.r, (k) => { $('loadbar').style.width = Math.round(k * 80) + '%'; });
+    if (RMS.paint) { await new Promise(r => setTimeout(r, 0)); RMS.paint(RMS.A3, (k) => { $('loadbar').style.width = Math.round(80 + k * 20) + '%'; }); }
     $('loading').style.display = 'none';
-    R.env = { sky: [0.5, 0.4, 0.3], gnd: [0.16, 0.11, 0.07], sunDir: RMS.v3.norm([0.35, 1.0, 0.45]), sunCol: [0.66, 0.52, 0.36], fog: [0.06, 0.05, 0.045], fogN: 12, fogF: 32, lights: [], shadowBox: { c: [0, 0, 0], r: 6.6 } };
+    R.env = { hemiK: 0.82, fillK: 0.3, sky: [0.62, 0.52, 0.4], gnd: [0.28, 0.2, 0.13], sunDir: RMS.v3.norm([0.35, 1.0, 0.45]), sunCol: [0.66, 0.52, 0.36], fog: [0.06, 0.05, 0.045], fogN: 12, fogF: 32, lights: [], shadowBox: { c: [0, 0, 0], r: 6.6 } };
     scene = new Node(); W.build(scene); scene.add(E.ghost); R.env.lights = W.lights;
     RMS.hands.init();
     P.init(cv, $('joy'), $('knob'));
