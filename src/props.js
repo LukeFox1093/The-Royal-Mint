@@ -143,29 +143,8 @@
     return n;
   };
 
-  // ---------- bench vice with serrated jaws and T-handle screw ----------
-  M.vise = () => {
-    const n = new Node();
-    n.add(mesh(G.rbox(0.18, 0.016, 0.13, 0.005, 2), forged, [0, 0.008, 0]));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) n.add(bolt([sx * 0.075, 0.016, sz * 0.052]));
-    n.add(mesh(G.rbox(0.13, 0.04, 0.075, 0.01, 2), forged, [-0.01, 0.036, 0]));
-    // jaws (fixed on -X, moving on +X)
-    for (const sx of [-1, 1]) {
-      n.add(mesh(G.bextrude([[-0.013, 0], [0.013, 0], [0.016, 0.06], [0.013, 0.07], [-0.013, 0.07]].map(([x, y]) => [x * -sx, y]), 0.11, 0.004, 2), forged, [sx * 0.03, 0.055, 0]));
-      n.add(mesh(G.rbox(0.004, 0.026, 0.1, 0.001, 1), polished, [sx * 0.0155, 0.111, 0]));
-      for (let k = 0; k < 6; k++) n.add(mesh(cg('serr', () => G.box(0.0012, 0.026, 0.0015)), mat.soot, [sx * 0.0135, 0.111, -0.04 + k * 0.016]));
-    }
-    // slide bar, screw with threads, T-handle with ball ends
-    n.add(mesh(G.rbox(0.12, 0.02, 0.03, 0.006, 1), polished, [0.09, 0.06, 0]));
-    n.add(mesh(G.cyl(0.008, 0.008, 0.12, 10), polished, [0.11, 0.085, 0], [0, 0, PI / 2]));
-    for (let k = 0; k < 8; k++) n.add(mesh(cg('thread', () => G.torus(0.0085, 0.0018, 12, 4)), polished, [0.07 + k * 0.01, 0.085, 0], [0, 0, PI / 2]));
-    n.add(mesh(G.cyl(0.016, 0.016, 0.02, 12), forged, [0.17, 0.085, 0], [0, 0, PI / 2]));
-    const th = new Node(); th.pos = [0.175, 0.085, 0]; th.rot = [0.5, 0, 0];
-    th.add(mesh(G.cyl(0.005, 0.005, 0.15, 8), polished, [0, 0, 0], [PI / 2, 0, 0]));
-    for (const sz of [-1, 1]) th.add(mesh(cg('vball', () => G.sphere(0.009, 10, 6)), polished, [0, 0, sz * 0.078]));
-    n.add(th);
-    return n;
-  };
+  // ---------- bench vice (Poly Haven bench_vice_01); screw faces +Z, jaw tops at ~0.2 ----------
+  M.vise = () => { const n = new Node(); const v = RMS.glNode('bench_vice_01', { scale: 1 }); v.pos = [0, -0.086, 0]; n.add(v); n.jawY = 0.2; return n; };
 
   // ---------- coin mould: cast-iron block, six cavities, sprue channels, loop handles ----------
   M.mould = () => {

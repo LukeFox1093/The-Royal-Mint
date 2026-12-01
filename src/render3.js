@@ -8,7 +8,10 @@
     const src = RMS.ASSETS || { models: {}, tex: {}, hdr: null };
     const jobs = Object.keys(src.models).length + Object.keys(src.tex).length + 1; let done = 0; const tick = () => onProgress && onProgress(++done / jobs);
     const loader = new T.GLTFLoader();
-    await Promise.all(Object.entries(src.models).map(([k, b]) => new Promise(res => loader.parse(b64buf(b), '', g => { g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); A.models[k] = g.scene; tick(); res(); }, e => { console.error('model', k, e); tick(); res(); }))));
+    await Promise.all(Object.entries(src.models).map(([k, b]) => new Promise(res => loader.parse(b64buf(b), '', g => { const sk = []; g.scene.traverse(o => { if (o.isSkinnedMesh) sk.push(o); }); g.scene.updateMatrixWorld(true);
+          // rigged models: bake to plain meshes in bind pose (clones of skinned meshes lose their skeleton)
+          for (const o of sk) { const m = new T.Mesh(o.geometry.clone(), o.material); m.geometry.deleteAttribute('skinIndex'); m.geometry.deleteAttribute('skinWeight'); m.name = o.name; m.applyMatrix4(o.matrixWorld); g.scene.add(m); o.parent.remove(o); }
+          g.scene.traverse(o => { if (o.isBone) o.visible = true; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); A.models[k] = g.scene; tick(); res(); }, e => { console.error('model', k, e); tick(); res(); }))));
     await Promise.all(Object.entries(src.tex).map(([k, url]) => new Promise(res => { const img = new Image(); img.onload = () => { A.tex[k] = img; tick(); res(); }; img.onerror = () => { tick(); res(); }; img.src = url; })));
     if (src.hdr) { const hl = new T.HDRLoader(); const hdr = hl.parse(b64buf(src.hdr)); const t = new T.DataTexture(hdr.data, hdr.width, hdr.height, T.RGBAFormat, hdr.type); t.mapping = T.EquirectangularReflectionMapping; t.colorSpace = T.LinearSRGBColorSpace; t.needsUpdate = true; const pm = new T.PMREMGenerator(renderer); A.env = pm.fromEquirectangular(t).texture; pm.dispose(); t.dispose(); }
     tick(); A.ready = true;

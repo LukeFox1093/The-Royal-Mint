@@ -14,6 +14,7 @@ Play it by opening `index.html`. That file is **generated**, so don't edit it by
 | `vendor/three.bundle.js` | Bundled three.js (MIT) |
 | `assets/assets.js` | Embedded Poly Haven models, PBR textures and HDR (CC0) |
 | `tools/build.js` | Concatenates everything into `index.html` |
+| `tools/fetch_polyhaven.py` | Downloads CC0 models from Poly Haven and embeds them in `assets/assets.js` |
 | `tools/shots.js` | Renders screenshots of each station with headless Chromium for visual review |
 
 ## Building

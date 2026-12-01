@@ -60,6 +60,9 @@
     gp('wooden_broom', -1.95, 0, 3.86, 0.15, { size: 1.35 });
     gp('wooden_axe', -4.85, 0, 2.35, Math.PI / 2 + 0.25, { size: 0.65 });
     gp('rusted_spade_01', 2.45, 0, -3.88, 0.12, { size: 1.05 });
+    gp('antique_estoc', 1.35, 1.35, 3.95, PI, { size: 1.0, rot: [0, 0, 0.6] });
+    gp('ornate_war_hammer', 1.65, 1.35, 3.95, PI, { size: 0.8, rot: [0, 0, -0.6] });
+    gp('ornate_medieval_dagger', -4.93, 1.6, -1.55, PI / 2, { size: 0.35 });
     gp('brass_pot_01', 3.1, 0.993, -3.75, 0, { size: 0.24 }); gp('ceramic_pot', 3.7, 0.993, -3.75, 0.3, { size: 0.36 }); gp('brass_goblets', 3.75, 1.668, -3.75, 0.2, { size: 0.32 }); gp('wooden_bowl_01', 3.2, 1.668, -3.75, 0, { size: 0.26 });
     gp('wooden_bowl_01', -4.83, 1.568, 3.3, 0, { size: 0.22 }); gp('brass_candleholders', -4.85, 0.318, 3.3, Math.PI / 2, { size: 0.5 });
     // ---- lanterns (lights) ----
@@ -74,7 +77,7 @@
 
     // ===== FURNACE AREA =====
     const fur = M.furnace(); place(fur, -2.6, 0, -3.35); dyn.add(fur);
-    RMS.compact(fur, [fur.glow, fur.gauge, fur.hopper, fur.ctl]); RMS.compact(fur.gauge, [fur.gauge.needle]); RMS.compact(fur.hopper, [fur.hopper.coal]); RMS.compact(fur.ctl, [fur.ctl.lever]);
+    RMS.compact(fur, [fur.glow, fur.gauge, fur.hopper, fur.ctl, ...fur.flames]); RMS.compact(fur.gauge, [fur.gauge.needle]); RMS.compact(fur.hopper, [fur.hopper.coal]); RMS.compact(fur.ctl, [fur.ctl.lever]);
     W.st.furnace = fur; col(-3.4, -3.95, -1.6, -2.55);
     target(fur.gauge, 'gauge', 'Temperature gauge');
     target(fur.hopper, 'hopper', 'Fuel hopper');
@@ -99,9 +102,11 @@
     surface('prep', 'blank preparation station', [0.88, 0.8, -3.72], [2.22, 0.95, -3.12]);
     for (let k = 0; k < 6; k++) addSlot('prep', 'tray' + k, [1.0 + (k % 3) * 0.14, 0.875, -3.49 + Math.floor(k / 3) * 0.13], 0, only('blank', 'coin'));
     // vise + file
-    const vise = M.vise(); place(vise, 1.95, 0.85, -3.42);
-    const file = M.file(); file.pos = [-0.05, 0.005, 0.12]; file.rot = [0, 0.3, 0]; vise.add(file); dyn.add(vise); W.st.file = file;
-    addSlot('prep', 'vise', [1.95, 0.98, -3.42], 0, only('blank'));
+    const vise = M.vise(); place(vise, 1.95, 0.85, -3.36);
+    const file = M.file(); file.pos = [-0.22, 0.005, 0.1]; file.rot = [0, 0.3, 0]; vise.add(file); dyn.add(vise); W.st.file = file;
+    addSlot('prep', 'vise', [1.95, 0.85 + vise.jawY, -3.42], 0, only('blank'));
+    // handsaw hanging on the wall above the prep bench
+    gp('handsaw_wood', 1.0, 1.45, -3.95, 0, { size: 0.55, rot: [0, 0, 0] });
     addSlot('prep', 'prep.a', [1.55, 0.85, -3.42], 0.5);
 
     // ===== STAMPING =====

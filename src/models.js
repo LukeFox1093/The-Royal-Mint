@@ -33,7 +33,7 @@
   }; })();
   const P = (pbr, rep, o = {}) => new Mat(Object.assign({ pbr, color: [1, 1, 1], uvScale: [rep, rep] }, o));
   const mat = M.mat = {
-    woodDark: P('medieval_wood', 1.2, { color: [0.62, 0.52, 0.44] }),
+    woodDark: P('dark_wood', 1.4, { color: [0.46, 0.36, 0.3] }),
     woodMid: P('wood_table_worn', 1.0),
     tableWood: P('wood_table_worn', 1.6, { color: [0.9, 0.82, 0.75] }),
     woodLight: P('old_planks_02', 0.8, { color: [1.1, 1.05, 1.0] }),
@@ -41,7 +41,7 @@
     floor: P('monastery_stone_floor', 0.4),
     plaster: P('grey_plaster_02', 0.45, { color: [1.18, 1.08, 0.92] }),
     brick: P('medieval_red_brick', 0.9),
-    stone: P('medieval_blocks_02', 1.0, { color: [0.62, 0.57, 0.52] }),
+    stone: P('medieval_blocks_02', 1.8, { color: [0.5, 0.46, 0.42] }),
     ceiling: P('roof_planks', 0.6, { color: [0.7, 0.62, 0.55] }),
     iron: null, steel: null,
     brass: new Mat({ color: [0.88, 0.67, 0.36], metalness: 1, rough: 0.32 }),
@@ -67,7 +67,7 @@
     shaft: new Mat({ color: [1, 0.88, 0.65], opacity: 0.06, unlit: true, transparent: true, noShadow: true, cull: false, depthWrite: false }),
     cloth: P('hessian_230', 5, { color: [0.8, 0.3, 0.2] }),
   };
-  mat.iron = new Mat({ map: M.castTex().alb, nmap: M.castTex().nm, nscale: 0.9, uvScale: [5, 5], color: [0.19, 0.185, 0.18], metalness: 0.8, rough: 0.62, envK: 1.1 });
+  mat.iron = new Mat({ map: M.castTex().alb, nmap: M.castTex().nm, nscale: 0.5, uvScale: [3, 3], color: [0.19, 0.185, 0.18], metalness: 0.8, rough: 0.62, envK: 1.1 });
   mat.steel = new Mat({ map: M.castTex().alb, nmap: M.castTex().nm, nscale: 0.4, uvScale: [6, 6], color: [0.82, 0.83, 0.86], metalness: 1, rough: 0.32, envK: 2.6 });
   M.metalMat = { copper: mat.copper, silver: mat.silver, gold: mat.gold };
   M.metalCol = { copper: [0.93, 0.56, 0.42], silver: [0.95, 0.95, 0.96], gold: [1.0, 0.8, 0.38] };
@@ -170,16 +170,15 @@
     const n = new Node(); n.add(RMS.glNode('wooden_table_02', { fit: [w, h, d], mat: matTop === mat.woodMid ? mat.tableWood : matTop })); n.topY = h; return n;
   };
   M.desk = () => {
-    const n = M.table(1.5, 0.8, 0.78, mat.woodDark, { noStretcher: true });
-    // drawer bank
-    n.add(mesh(G.rbox(0.42, 0.5, 0.72, 0.015, 2), mat.woodDark, [0.48, 0.47, 0]));
-    for (let k = 0; k < 3; k++) { n.add(mesh(G.rbox(0.36, 0.13, 0.02, 0.008, 1), mat.woodMid, [0.48, 0.63 - k * 0.16, 0.37]), mesh(G.cyl(0.012, 0.012, 0.025, 8), mat.brass, [0.48, 0.63 - k * 0.16, 0.39], [PI / 2, 0, 0])); }
-    // back gallery shelf
-    n.add(mesh(G.rbox(1.5, 0.35, 0.04, 0.01, 1), mat.woodDark, [0, 0.95, -0.38]), mesh(G.rbox(1.5, 0.03, 0.16, 0.01, 1), mat.woodDark, [0, 1.12, -0.31]));
-    for (let k = 0; k < 4; k++) n.add(mesh(G.rbox(0.02, 0.32, 0.16, 0.005, 1), mat.woodDark, [-0.7 + k * 0.466, 0.95, -0.31]));
-    // books on gallery
-    const bc = [[0.45, 0.12, 0.1], [0.15, 0.25, 0.4], [0.3, 0.35, 0.15], [0.5, 0.35, 0.15]];
-    for (let k = 0; k < 7; k++) n.add(mesh(cg('bk', () => G.rbox(0.035, 0.24, 0.15, 0.006, 1)), new Mat({ pbr: 'brown_leather', uvScale: [3, 3], color: bc[k % 4].map(v => Math.min(1.6, v * 2.4)) }), [-0.62 + k * 0.045, 0.92, -0.3], [0, 0, (k === 6 ? 0.25 : 0)]));
+    const n = new Node();
+    n.add(RMS.glNode('WoodenTable_01', { fit: [1.5, 0.78, 0.8] }));
+    // back gallery: plain dark boards holding a row of leather-bound books
+    n.add(mesh(G.swapUV(G.rbox(1.5, 0.3, 0.03, 0.008, 2)), mat.woodDark, [0, 0.93, -0.385]), mesh(G.swapUV(G.rbox(1.54, 0.03, 0.17, 0.01, 2)), mat.woodDark, [0, 1.095, -0.31]));
+    for (const x of [-0.74, 0.74]) n.add(mesh(G.rbox(0.03, 0.32, 0.17, 0.006, 2), mat.woodDark, [x, 0.94, -0.31]));
+    const books = RMS.glNode('book_encyclopedia_set_01', { only: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => 'book_encyclopedia_set_01_book' + String(k).padStart(2, '0')) });
+    books.pos = [-0.44, 0.78, -0.3]; books.rot = [0, 0, 0]; n.add(books);
+    const lean = RMS.glNode('book_encyclopedia_set_01', { only: ['book_encyclopedia_set_01_book11', 'book_encyclopedia_set_01_book12'] });
+    lean.pos = [-0.25, 0.785, -0.3]; lean.rot = [0, 0, -0.22]; n.add(lean);
     // inkwell + quill + candle
     n.add(mesh(G.lathe([[0, 0], [0.03, 0], [0.032, 0.03], [0.018, 0.045], [0.012, 0.05], [0, 0.05]], 14), mat.ink, [0.45, 0.78, -0.15]));
     const quill = grp(mesh(G.cyl(0.002, 0.003, 0.22, 6), mat.feather, [0, 0.11, 0]), mesh(G.lathe([[0, 0], [0.012, 0.03], [0.016, 0.1], [0.008, 0.15], [0, 0.16]], 8), mat.feather, [0, 0.08, 0], [0, 0, 0], [1, 1, 0.15]));
@@ -187,26 +186,57 @@
     const cnd = M.candle(); cnd.pos = [-0.6, 0.78, -0.12]; n.add(cnd);
     return n;
   };
+  // aged paper with handwriting: stains, foxing, darker edges, ruled cursive lines in brown ink
+  const pageCache = {};
+  M.pageTex = (seed, o = {}) => {
+    const k = seed + JSON.stringify(o); if (pageCache[k]) return pageCache[k];
+    const W = 256, H = o.h || 340, c = T.canvas(W, H), x = c.getContext('2d'); T.seed(seed);
+    x.fillStyle = '#e6d3a6'; x.fillRect(0, 0, W, H); T.noise(x, W, H, 24, 0.08); T.noise(x, W, H, 4, 0.05);
+    for (let i = 0; i < 5; i++) { const g = x.createRadialGradient(T.rnd() * W, T.rnd() * H, 2, T.rnd() * W, T.rnd() * H, 20 + T.rnd() * 50); g.addColorStop(0, 'rgba(150,100,40,0.18)'); g.addColorStop(1, 'rgba(150,100,40,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+    const v = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.65); v.addColorStop(0, 'rgba(90,55,20,0)'); v.addColorStop(1, 'rgba(90,55,20,0.45)'); x.fillStyle = v; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(45,25,10,0.85)'; x.lineCap = 'round'; x.lineJoin = 'round';
+    const lines = o.lines || 14, top = o.top || 34, gap = (H - top - 30) / lines;
+    if (o.title) { x.font = 'italic bold 22px Georgia, serif'; x.fillStyle = 'rgba(60,30,10,0.9)'; x.textAlign = 'center'; x.fillText(o.title, W / 2, 26); }
+    for (let l = 0; l < lines; l++) {
+      const y0 = top + gap * (l + 0.7), end = l === lines - 1 ? 60 + T.rnd() * 80 : W - 26 - T.rnd() * 30; let px = 22 + (l === 0 ? 20 : 0);
+      if (o.ledger) { x.save(); x.strokeStyle = 'rgba(120,40,30,0.35)'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(14, y0 + 4); x.lineTo(W - 14, y0 + 4); x.stroke(); x.restore(); }
+      while (px < end) {
+        // one "word": a run of loops and strokes
+        const wl = 10 + T.rnd() * 30; x.lineWidth = 1.1 + T.rnd() * 0.5; x.beginPath(); x.moveTo(px, y0);
+        for (let q = px; q < Math.min(end, px + wl); q += 3 + T.rnd() * 2) { const hgt = T.rnd() < 0.15 ? 9 : 4 + T.rnd() * 2; x.quadraticCurveTo(q + 1.5, y0 - hgt, q + 3, y0 + (T.rnd() < 0.08 ? 5 : 0)); }
+        x.stroke(); px += wl + 6 + T.rnd() * 4;
+      }
+      if (o.ledger) { x.font = '13px Georgia, serif'; x.fillStyle = 'rgba(45,25,10,0.85)'; x.textAlign = 'right'; x.fillText(String(Math.round(T.rnd() * 90 + 5)) + ' f', W - 16, y0 + 2); }
+    }
+    if (o.sign) { x.lineWidth = 1.6; x.beginPath(); x.moveTo(W - 110, H - 30); for (let q = 0; q < 70; q += 5) x.quadraticCurveTo(W - 108 + q, H - 44 + T.rnd() * 10, W - 105 + q, H - 30); x.stroke(); }
+    return (pageCache[k] = c);
+  };
+  const paperMat = (seed, o) => new Mat({ map: M.pageTex(seed, o), color: [1, 1, 1], rough: 0.9 });
+  // wax seal: irregular blob with a raised ring
+  M.sealGeo = () => cg('seal', () => G.warp(G.lathe([[0, 0], [0.016, 0], [0.017, 0.002], [0.015, 0.004], [0.011, 0.0045], [0.009, 0.0035], [0, 0.004]], 18), ([x, y, z]) => { const a = Math.atan2(z, x), k = 1 + 0.12 * Math.sin(a * 5) + 0.06 * Math.sin(a * 11); return [x * k, y, z * k]; }));
+  M.waxMat = new Mat({ color: [0.55, 0.06, 0.05], rough: 0.35, metalness: 0 });
   M.candle = () => { const n = new Node(); const cs = RMS.glNode('wooden_candlestick', { size: 0.24 }); n.add(cs); const f = mesh(G.lathe([[0, 0], [0.008, 0.01], [0.006, 0.025], [0, 0.042]], 8), mat.flame, [0, cs.extBox.mx[1] - 0.004, 0]); n.add(f); n.flame = f; return n; };
   M.ledgerBook = () => {
     const n = new Node();
-    const cover = new Mat({ pbr: 'brown_leather', uvScale: [3, 3], color: [1.2, 0.55, 0.45] });
+    const cover = new Mat({ pbr: 'brown_leather', uvScale: [3, 3], color: [1.0, 0.55, 0.42] });
     n.add(mesh(G.rbox(0.30, 0.012, 0.4, 0.004, 1), cover, [0, 0.006, 0]), mesh(G.rbox(0.30, 0.012, 0.4, 0.004, 1), cover, [-0.3, 0.006, 0]));
-    const pg = cg('pg', () => G.rbox(0.28, 0.025, 0.38, 0.006, 2));
-    n.add(mesh(pg, mat.parch, [-0.01, 0.022, 0], [0, 0, -0.04]), mesh(pg, mat.parch, [-0.29, 0.022, 0], [0, 0, 0.04]));
+    // page blocks with a gentle curve toward the spine
+    const pg = cg('pg2', () => G.warp(G.rbox(0.28, 0.022, 0.38, 0.006, 2, 1), ([x, y, z]) => [x, y + (y > 0 ? 0.006 * Math.sin((x / 0.28 + 0.5) * Math.PI) : 0), z]));
+    n.add(mesh(pg, mat.parch, [-0.01, 0.02, 0], [0, 0, -0.03]), mesh(pg, mat.parch, [-0.29, 0.02, 0], [0, PI, -0.03]));
+    const page = cg('pgTop', () => G.warp(G.plane(0.27, 0.37), ([x, y, z]) => [x, y, z + 0.006 * Math.sin((x / 0.27 + 0.5) * Math.PI)]));
+    n.add(mesh(page, paperMat(11, { ledger: true, title: 'Orders', lines: 13 }), [-0.01, 0.031, 0], [-PI / 2, 0, -0.03]));
+    n.add(mesh(page, paperMat(12, { ledger: true, lines: 14, top: 18 }), [-0.29, 0.031, 0], [-PI / 2, 0, 0.03]));
     n.add(mesh(G.cyl(0.02, 0.02, 0.4, 10, false), cover, [-0.15, 0.015, 0], [PI / 2, 0, 0], [1, 1, 0.5]));
-    // text lines (thin dark strips)
-    const ln = cg('ln', () => G.box(0.2, 0.001, 0.006));
-    for (let k = 0; k < 9; k++) { n.add(mesh(ln, mat.ink, [0.0, 0.036, -0.15 + k * 0.035], [0, 0, -0.04])); n.add(mesh(ln, mat.ink, [-0.3, 0.036, -0.15 + k * 0.035], [0, 0, 0.04])); }
-    n.add(mesh(G.box(0.01, 0.002, 0.3), mat.red, [-0.15, 0.04, 0.1]));
+    // silk ribbon bookmark
+    n.add(mesh(G.box(0.008, 0.001, 0.22), mat.red, [-0.15, 0.038, 0.13], [0, 0.15, 0]));
     return n;
   };
   M.tray = () => {
     const n = new Node();
     n.add(mesh(G.rbox(0.34, 0.02, 0.26, 0.006, 1), mat.woodMid, [0, 0.01, 0]));
     for (const [x, z, w, d] of [[0, 0.125, 0.34, 0.012], [0, -0.125, 0.34, 0.012], [0.165, 0, 0.012, 0.26], [-0.165, 0, 0.012, 0.26]]) n.add(mesh(G.rbox(w, 0.05, d, 0.004, 1), mat.woodMid, [x, 0.03, z]));
-    for (let k = 0; k < 3; k++) n.add(mesh(G.box(0.24, 0.004, 0.18), mat.parch, [0.0, 0.025 + k * 0.006, 0], [0, k * 0.12 - 0.1, 0]));
-    n.add(mesh(G.cyl(0.012, 0.012, 0.006, 12), mat.red, [0.05, 0.045, 0.03]));
+    for (let k = 0; k < 3; k++) n.add(mesh(G.warp(G.plane(0.24, 0.18), ([x, y, z]) => [x, y, z + 0.002 * Math.sin(x * 20 + k)]), paperMat(20 + k, { h: 190, lines: 8, top: 20, sign: true }), [0.0, 0.025 + k * 0.004, 0], [-PI / 2, 0, k * 0.12 - 0.1]));
+    n.add(mesh(M.sealGeo(), M.waxMat, [0.05, 0.034, 0.03]));
     return n;
   };
   M.chest = (w = 0.9, d = 0.55, h = 0.5) => {
@@ -282,7 +312,7 @@
     return n;
   };
   M.coinStack = (metal, count) => { const n = new Node(); const g = cg('coin', () => G.coin(0.022, 0.0035, 26)); for (let k = 0; k < count; k++) n.add(mesh(g, M.coinMat(metal, 'crown'), [Math.sin(k * 2.1) * 0.0015, 0.00175 + k * 0.0036, Math.cos(k * 1.3) * 0.0015], [0, k * 0.7, 0])); return n; };
-  M.document = () => { const n = new Node(); n.add(mesh(cg('docS', () => G.rbox(0.16, 0.003, 0.22, 0.001, 1)), mat.parch, [0, 0.0015, 0])); n.add(mesh(cg('docSeal', () => G.cyl(0.014, 0.014, 0.004, 12)), mat.red, [0.04, 0.004, 0.07])); const ln = cg('docLn', () => G.box(0.11, 0.0008, 0.004)); for (let k = 0; k < 6; k++) n.add(mesh(ln, mat.ink, [-0.005, 0.0032, -0.08 + k * 0.022])); return n; };
+  M.document = () => { const n = new Node(); n.add(mesh(cg('docS', () => G.rbox(0.16, 0.003, 0.22, 0.001, 1)), mat.parch, [0, 0.0015, 0])); n.add(mesh(cg('docP', () => G.plane(0.155, 0.215)), paperMat(31, { h: 340, lines: 11, title: 'Order', sign: true }), [0, 0.0032, 0], [-PI / 2, 0, 0])); n.add(mesh(M.sealGeo(), M.waxMat, [0.04, 0.003, 0.07], [0, 0.4, 0], [0.8, 1, 0.8])); return n; };
   M.smallChest = () => { const n = M.chest(0.42, 0.28, 0.24, mat.woodDark); return n; };
 
   // ---------- equipment ----------
@@ -304,15 +334,23 @@
     n.add(mesh(G.extrude(ring, 0.06, 1), mat.stone, [0, 0.58, 0.47]));
     n.add(mesh(G.rbox(0.66, 0.06, 0.1, 0.015, 1), mat.stone, [0, 0.58, 0.47]));
     // coal bed inside
-    for (let k = 0; k < 7; k++) n.add(mesh(cg('coalLump', () => G.sphere(0.05, 7, 5)), mat.coal, [-0.15 + k * 0.05, 0.61, 0.32 - (k % 2) * 0.05], [0, k, 0], [1, 0.6, 1]));
+    // coal bed: irregular lumps whose glowing cracks brighten with heat (n.embers), plus flame tongues (n.flames)
+    const ember = new Mat({ pbr: 'rusty_metal_03', uvScale: [6, 6], color: [0.12, 0.1, 0.09], rough: 0.85, metalness: 0.1, emis: [0, 0, 0] });
+    const lump = cg('coalLump2', () => G.warp(G.sphere(0.04, 8, 5), ([x, y, z]) => { const k = 1 + 0.25 * Math.sin(x * 90 + z * 40) + 0.15 * Math.cos(y * 120); return [x * k, y * 0.65 * k, z * k]; }));
+    T.seed(5); for (let k = 0; k < 26; k++) { const a = T.rnd() * PI, r = T.rnd(); n.add(mesh(lump, ember, [-Math.cos(a) * 0.2 * r, 0.61 + T.rnd() * 0.025, 0.5 - Math.sin(a) * 0.03 * r], [T.rnd() * 3, T.rnd() * 3, T.rnd() * 3], [0.7 + T.rnd() * 0.6, 0.7 + T.rnd() * 0.5, 0.7 + T.rnd() * 0.6])); }
+    n.embers = ember;
+    const flameTex = (() => { const c = T.canvas(64, 128), x = c.getContext('2d'); const g = x.createRadialGradient(32, 100, 2, 32, 90, 60); g.addColorStop(0, 'rgba(255,240,180,1)'); g.addColorStop(0.3, 'rgba(255,160,40,0.85)'); g.addColorStop(0.7, 'rgba(200,50,5,0.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(32, 4); x.bezierCurveTo(52, 50, 62, 90, 32, 126); x.bezierCurveTo(2, 90, 12, 50, 32, 4); x.fill(); return c; })();
+    const fmat = new Mat({ map: flameTex, color: [1, 1, 1], unlit: true, noShadow: true, transparent: true, additive: true, depthWrite: false, cull: false, opacity: 0 });
+    n.flames = []; for (let k = 0; k < 5; k++) { const f = mesh(cg('flameQ', () => G.plane(0.12, 0.22)), fmat, [-0.16 + k * 0.08, 0.7, 0.49 - (k % 2) * 0.01], [0, (k - 2) * 0.3, 0]); n.add(f); n.flames.push(f); }
+    n.flameMat = fmat;
     // iron bands, tapered hood + chimney
     n.add(mesh(G.rbox(1.29, 0.05, 0.99, 0.01, 1), mat.iron, [0, 1.3, -0.02]));
     // iron tie-rod plates bracing the brickwork, and a lower iron band
     n.add(mesh(G.rbox(1.29, 0.04, 0.99, 0.01, 1), mat.iron, [0, 0.33, -0.02]));
     for (const sx of [-1, 1]) for (const y of [0.55, 1.05]) { n.add(mesh(G.rbox(0.012, 0.1, 0.1, 0.004, 1), mat.iron, [sx * 0.632, y, 0.38])); n.add(mesh(G.cyl(0.012, 0.012, 0.03, 6), mat.iron, [sx * 0.64, y, 0.38], [0, 0, PI / 2])); }
     for (let k = 0; k < 5; k++) n.add(mesh(G.rbox(0.3 - (k % 2) * 0.02, 0.012, 0.012, 0.004, 1), mat.soot, [-0.6 + k * 0.3, 0.13, 0.551]));
-    n.add(mesh(G.lathe([[0.55, 0], [0.5, 0.05], [0.25, 0.45], [0.2, 0.5]], 4, { a0: PI / 4 }), mat.brick, [0, 1.3, -0.05], [0, 0, 0], [1.1, 1, 0.85]));
-    n.add(mesh(G.cyl(0.2, 0.2, 1.7, 4, false), mat.brick, [0, 2.6, -0.05], [0, PI / 4, 0], [1.1, 1, 0.85]));
+    n.add(mesh(G.lathe([[0.55, 0], [0.5, 0.05], [0.25, 0.45], [0.2, 0.5]], 4, { a0: PI / 4, us: 2.6 }), mat.brick, [0, 1.3, -0.05], [0, 0, 0], [1.1, 1, 0.85]));
+    n.add(mesh(G.lathe([[0.2, -0.85], [0.2, 0.85]], 4, { a0: PI / 4, us: 1.2 }), mat.brick, [0, 2.6, -0.05], [0, 0, 0], [1.1, 1, 0.85]));
     // temperature gauge (brass dial) on right front
     const gauge = new Node(); gauge.pos = [0.42, 1.05, 0.46];
     gauge.add(mesh(G.cyl(0.075, 0.075, 0.02, 20), mat.brass, [0, 0, 0], [PI / 2, 0, 0]));
@@ -445,40 +483,13 @@
     return { node: n, colliders: cols };
   };
   M.door = (w, h, pos) => {
-    const n = new Node(); n.pos = pos; // hardware on the room side (-Z)
-    const wood = new Mat({ pbr: 'rough_pine_door', uvScale: [0.9, 0.9], color: [0.6, 0.5, 0.42] });
-    const iron = new Mat({ map: M.castTex().alb, nmap: M.castTex().nm, nscale: 1, uvScale: [6, 6], color: [0.22, 0.22, 0.23], metalness: 0.8, rough: 0.6, envK: 1.6 });
-    const leafW = w / 2 - 0.006;
-    for (const side of [-1, 1]) {
-      const leaf = new Node(); leaf.pos = [side * w / 4, 0, 0]; n.add(leaf);
-      const pg = new RMS.Geo(); const planks = 4, pw = leafW / planks;
-      for (let k = 0; k < planks; k++) { const jitter = [0.0, 0.004, -0.003, 0.002][k]; pg.merge(G.rbox(pw - 0.006, h - 0.02 + jitter, 0.055, 0.006, 1), m4.trs([-leafW / 2 + pw * (k + 0.5), (h - 0.02) / 2, 0], [0, 0, 0], [1, 1, 1])); }
-      // horizontal ledges (battens) on the room side
-      for (const y of [0.35, h * 0.52, h - 0.35]) pg.merge(G.rbox(leafW - 0.04, 0.12, 0.04, 0.01, 1), m4.trs([0, y, -0.045], [0, 0, 0], [1, 1, 1]));
-      leaf.add(mesh(pg, wood));
-      // strap hinges with spear ends, from the outer edge across the leaf
-      const ig = new RMS.Geo(), outer = side * leafW / 2, len = leafW * 0.82;
-      const strap = G.extrude([[0, -0.03], [len - 0.07, -0.03], [len - 0.05, -0.05], [len, 0], [len - 0.05, 0.05], [len - 0.07, 0.03], [0, 0.03]], 0.008, 4);
-      for (const y of [0.35, h - 0.35]) {
-        ig.merge(strap, m4.trs([outer, y, -0.07], [0, side > 0 ? PI : 0, 0], [1, 1, 1]));
-        ig.merge(G.cyl(0.022, 0.022, 0.1, 10), m4.trs([outer, y, -0.06], [0, 0, 0], [1, 1, 1])); // hinge knuckle
-        for (let r = 0; r < 4; r++) ig.merge(G.sphere(0.009, 8, 5), m4.trs([outer - side * (0.05 + r * (len - 0.12) / 3), y, -0.076], [0, 0, 0], [1, 0.6, 1])); // rivets
-      }
-      // decorative studs along the middle ledge
-      for (let r = 0; r < 5; r++) ig.merge(G.sphere(0.01, 8, 5), m4.trs([-leafW / 2 + 0.06 + r * (leafW - 0.12) / 4, h * 0.52, -0.067], [0, 0, 0], [1, 0.6, 1]));
-      // ring pull on a diamond backplate near the meeting edge
-      const inner = -side * (leafW / 2 - 0.1);
-      ig.merge(G.extrude([[0, -0.07], [0.05, 0], [0, 0.07], [-0.05, 0]], 0.008, 4), m4.trs([inner, 1.05, -0.07], [0, 0, 0], [1, 1, 1]));
-      ig.merge(G.torus(0.05, 0.009, 18, 6), m4.trs([inner, 1.0, -0.085], [PI / 2, 0, 0], [1, 1, 1]));
-      leaf.add(mesh(ig, iron));
-    }
-    // lock plate with keyhole on the right leaf
-    n.add(mesh(G.rbox(0.09, 0.14, 0.01, 0.004, 1), iron, [w / 4 - leafW / 2 + 0.06, 1.18, -0.075]), mesh(G.rbox(0.012, 0.03, 0.004, 0.002, 1), mat.soot, [w / 4 - leafW / 2 + 0.06, 1.17, -0.082]));
-    // iron drop-bar brackets
-    for (const side of [-1, 1]) n.add(mesh(G.rbox(0.06, 0.08, 0.06, 0.008, 1), iron, [side * 0.2, 1.25, -0.08]));
-    n.add(mesh(G.rbox(0.62, 0.06, 0.05, 0.01, 1), wood, [0, 1.25, -0.1]));
+    // Poly Haven large_castle_door (frame + two leaves), squeezed to the opening; hardware faces the room (-Z)
+    const n = new Node(); n.pos = pos;
+    const d = RMS.glNode('large_castle_door', { fit: [w + 0.22, h + 0.06, null], rot: [0, PI, 0] }); n.add(d);
+    n.add(mesh(G.box(w + 0.2, h + 0.1, 0.02), mat.soot, [0, h / 2, 0.16])); // dark backing so no daylight shows round the arch
     return n;
   };
+
   M.streetTex = () => {
     const w = 512, h = 384, c = T.canvas(w, h), x = c.getContext('2d');
     const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#9cc4dc'); g.addColorStop(0.55, '#f2deb0'); g.addColorStop(0.56, '#8c7c64'); g.addColorStop(1, '#6e604c'); x.fillStyle = g; x.fillRect(0, 0, w, h);

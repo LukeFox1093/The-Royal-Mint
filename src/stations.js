@@ -273,6 +273,8 @@
     // visuals
     const fur = W.st.furnace, heat = Math.max(0, Math.min(1, (f.temp - 60) / 1100)), fl = 0.9 + 0.1 * Math.sin(RMS.time * 13) * Math.sin(RMS.time * 7.3);
     fur.glow.mat.color = [0.08 + 1.0 * heat * fl, 0.05 + 0.85 * heat * fl, 0.04 + 0.6 * heat * heat];
+    if (fur.embers) { fur.embers.emis = [0.85 * heat * fl, 0.26 * heat * fl, 0.03 * heat]; fur.flameMat.opacity = Math.min(1, heat * 1.4);
+      fur.flames.forEach((q, k) => { const w = Math.sin(RMS.time * (9 + k * 1.7) + k * 2.1); q.scl = [0.8 + 0.2 * w, (0.5 + 0.7 * heat) * (0.85 + 0.25 * w), 1]; q.rot[1] = (k - 2) * 0.3 + w * 0.15; }); }
     W.lights[0].col = [1.6 * heat * fl, 0.75 * heat * fl, 0.25 * heat];
     fur.gauge.needle.rot = [0, 0, 2.4 - 4.8 * Math.min(1, f.temp / 1400)];
     fur.hopper.coal.scl = [1, 0.3 + Math.min(1, f.fuel / 100) * 0.9, 1]; fur.hopper.coal.pos[1] = 0.23 + Math.min(1, f.fuel / 100) * 0.04;
